@@ -157,8 +157,8 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       {/* Top Bar Contract: 3 clean zones separated by gap-8 */}
       <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-          <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 md:gap-8">
+          <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap truncate min-w-0">
             Booth &amp; Personnel Directory
           </span>
 
@@ -278,7 +278,7 @@ export default function App() {
               key={mode}
               type="button"
               onClick={() => setViewMode(mode)}
-              className={`flex-1 py-2 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`flex-1 min-h-[44px] py-2 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 viewMode === mode
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -307,7 +307,7 @@ export default function App() {
                 id="filter-vidhan-sabha"
                 value={selectedVidhanSabha}
                 onChange={(e) => setSelectedVidhanSabha(e.target.value)}
-                className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15"
+                className="w-full h-11 md:h-10 px-3 text-sm bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15"
               >
                 <option value="ALL">All विधान सभा ({vidhanSabhaOptions.length})</option>
                 {vidhanSabhaOptions.map((ac) => (
@@ -330,7 +330,7 @@ export default function App() {
                 id="filter-booth"
                 value={selectedBooth}
                 onChange={(e) => setSelectedBooth(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15"
+                className="w-full h-11 md:h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15"
               >
                 <option value="ALL">All बूथ ({boothOptions.length})</option>
                 {boothOptions.map((booth) => (
@@ -360,7 +360,7 @@ export default function App() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search कर्मचारी का नाम, EHRMS कोड, पदनाम..."
-                  className="w-full h-10 pl-9 pr-3 text-sm bg-white border border-slate-300 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15"
+                  className="w-full h-11 md:h-10 pl-9 pr-3 text-sm bg-white border border-slate-300 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15"
                 />
               </div>
             </div>
@@ -371,7 +371,7 @@ export default function App() {
                 type="button"
                 onClick={handleResetFilters}
                 disabled={!hasActiveFilter}
-                className="w-full lg:w-auto h-10 inline-flex items-center justify-center gap-2 px-4 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="w-full lg:w-auto h-11 md:h-10 inline-flex items-center justify-center gap-2 px-4 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Reset</span>

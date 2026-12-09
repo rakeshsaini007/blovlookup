@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Download } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Download, Phone } from 'lucide-react';
 import { exportRowsToCsv } from '../services/sheetService';
 import type { SheetRow, SortDirection, SortField } from '../types/sheet';
 
@@ -95,9 +95,10 @@ export function SheetTable({
   return (
     <section
       aria-labelledby={`heading-${sheetName}`}
-      className="bg-white border border-slate-200 rounded-lg overflow-hidden"
+      className="md:bg-white md:border md:border-slate-200 md:rounded-lg md:overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 border-b border-slate-200">
+      {/* Section Header */}
+      <div className="bg-white border border-slate-200 rounded-lg md:border-0 md:border-b md:rounded-none px-4 py-3.5 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2
             id={`heading-${sheetName}`}
@@ -116,18 +117,165 @@ export function SheetTable({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleExport}
-          disabled={loading || rows.length === 0}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <Download className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Export CSV</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {/* Mobile quick sort control */}
+          <div className="flex md:hidden items-center gap-1.5">
+            <label htmlFor={`mobile-sort-${sheetName}`} className="sr-only">
+              Sort {sheetName}
+            </label>
+            <select
+              id={`mobile-sort-${sheetName}`}
+              value={sortField}
+              onChange={(e) => onSort(e.target.value as SortField)}
+              className="h-9 px-2.5 text-xs font-medium bg-white border border-slate-200 rounded-md text-slate-700 focus:outline-none focus:border-blue-700"
+            >
+              {COLUMNS.map((col) => (
+                <option key={col.key} value={col.key}>
+                  Sort: {col.label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => onSort(sortField)}
+              aria-label={`Toggle sort direction (${sortDirection === 'asc' ? 'ascending' : 'descending'})`}
+              className="h-9 w-9 inline-flex items-center justify-center bg-white border border-slate-200 rounded-md text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0"
+            >
+              {sortDirection === 'asc' ? (
+                <ArrowUp className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
+              ) : (
+                <ArrowDown className="w-3.5 h-3.5 text-blue-700" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={loading || rows.length === 0}
+            className="h-9 md:h-auto inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Export CSV</span>
+          </button>
+        </div>
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Mobile Card Layout (< 768px) */}
+      <div className="mt-3 space-y-3 md:hidden">
+        {loading ? (
+          Array.from({ length: 4 }).map((_, idx) => (
+            <div
+              key={`mobile-skeleton-${idx}`}
+              className="bg-white border border-slate-200 rounded-lg p-4 space-y-3"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="h-4 bg-slate-100 rounded animate-pulse w-1/2" />
+                <div className="h-3.5 bg-slate-100 rounded animate-pulse w-1/4" />
+              </div>
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                <div className="h-3.5 bg-slate-100 rounded animate-pulse w-3/4" />
+                <div className="h-3.5 bg-slate-100 rounded animate-pulse w-3/4" />
+              </div>
+            </div>
+          ))
+        ) : rows.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-lg px-5 py-8 text-center">
+            <p className="text-sm font-medium text-slate-800">
+              {!configured
+                ? `Waiting for Google Apps Script URL for "${sheetName}"`
+                : hasActiveFilter
+                  ? `No matching records in "${sheetName}"`
+                  : `No rows found in "${sheetName}"`}
+            </p>
+            <p className="mt-1 text-xs text-slate-500 leading-relaxed">
+              {!configured
+                ? 'Enter your deployed Web App URL in src/config/appsScript.ts and reload to load live sheet rows.'
+                : hasActiveFilter
+                  ? 'Try selecting a different विधान सभा, बूथ, or clearing your search query.'
+                  : `Ensure your spreadsheet tab is named "${sheetName}" and contains data rows below the header row.`}
+            </p>
+            {configured && hasActiveFilter && (
+              <button
+                type="button"
+                onClick={onResetFilters}
+                className="mt-4 inline-flex items-center px-4 py-2 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Reset Filters
+              </button>
+            )}
+          </div>
+        ) : (
+          rows.map((row) => (
+            <article
+              key={`card-${row.id}`}
+              className="bg-white border border-slate-200 rounded-lg p-4 space-y-3"
+            >
+              {/* Primary Card Header: Employee Name + Vidhan Sabha & Booth */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold text-slate-900 leading-snug">
+                    {renderCellText(row.employeeName)}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    <span>पदनाम: {renderCellText(row.designation)}</span>
+                  </p>
+                </div>
+
+                <div className="text-right shrink-0 text-xs tabular-nums">
+                  <div className="font-semibold text-slate-900">
+                    {renderCellText(row.vidhanSabha)}
+                  </div>
+                  <div className="mt-0.5 font-mono text-slate-600">
+                    बूथ {renderCellText(row.booth)}
+                  </div>
+                </div>
+              </div>
+
+              {/* Detail Grid */}
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-3 border-t border-slate-100 text-xs">
+                <div>
+                  <dt className="text-slate-500">कार्मिक क्रम संख्या</dt>
+                  <dd className="mt-0.5 font-mono tabular-nums font-medium text-slate-900">
+                    {renderCellText(row.karmikKramSankhya, true)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">EHRMS कोड</dt>
+                  <dd className="mt-0.5 font-mono tabular-nums font-medium text-slate-900">
+                    {renderCellText(row.ehrmsCode, true)}
+                  </dd>
+                </div>
+                <div className="col-span-2">
+                  <dt className="text-slate-500">कार्यरत स्थल का नाम</dt>
+                  <dd className="mt-0.5 text-slate-800 leading-snug">
+                    {renderCellText(row.workplaceName)}
+                  </dd>
+                </div>
+              </dl>
+
+              {/* Contact Footer */}
+              <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-3">
+                <span className="text-xs text-slate-500">Mobile Number</span>
+                {row.mobileNumber ? (
+                  <a
+                    href={`tel:${row.mobileNumber}`}
+                    className="min-h-[44px] inline-flex items-center gap-2 px-3 py-2 -my-1.5 text-sm font-mono tabular-nums font-medium text-blue-700 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{row.mobileNumber}</span>
+                  </a>
+                ) : (
+                  <span className="text-sm text-slate-300 select-none">—</span>
+                )}
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table Layout (>= 768px) */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="bg-slate-50/90 border-b border-slate-200">
