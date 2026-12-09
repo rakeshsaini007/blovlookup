@@ -1,6 +1,6 @@
-import { RefreshCw, RotateCcw, Search } from 'lucide-react';
+import { LayoutGrid, RefreshCw, RotateCcw, Search, Table as TableIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { SheetTable } from './components/SheetTable';
+import { type LayoutMode, SheetTable } from './components/SheetTable';
 import { SetupGuideModal } from './components/SetupGuideModal';
 import { SHEET_NAMES } from './config/appsScript';
 import {
@@ -29,6 +29,7 @@ export default function App() {
 
   const [sortField, setSortField] = useState<SortField>('booth');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>('cards');
   const [setupModalOpen, setSetupModalOpen] = useState<boolean>(false);
 
   const loadData = useCallback(async () => {
@@ -379,9 +380,9 @@ export default function App() {
             </div>
           </div>
 
-          {/* Unboxed summary metadata */}
-          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 tabular-nums">
-            <div>
+          {/* Unboxed summary metadata + desktop Cards/Table view toggle */}
+          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 tabular-nums">
+            <div className="flex flex-wrap items-center gap-y-1">
               <span>Data: {filteredDataRows.length} rows</span>
               <span aria-hidden="true" className="mx-2">
                 ·
@@ -395,16 +396,52 @@ export default function App() {
                 ·
               </span>
               <span>Booths: {boothOptions.length}</span>
+              {dataset.fetchedAt && (
+                <>
+                  <span aria-hidden="true" className="mx-2">
+                    ·
+                  </span>
+                  <span>
+                    Updated {new Date(dataset.fetchedAt).toLocaleTimeString()}
+                  </span>
+                </>
+              )}
             </div>
-            {dataset.fetchedAt && (
-              <div>
-                Last updated {new Date(dataset.fetchedAt).toLocaleTimeString()}
-              </div>
-            )}
+
+            <div
+              role="group"
+              aria-label="Layout mode"
+              className="hidden md:inline-flex items-center gap-1 p-1 bg-slate-100 rounded-md"
+            >
+              <button
+                type="button"
+                onClick={() => setLayoutMode('cards')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  layoutMode === 'cards'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Cards</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setLayoutMode('table')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  layoutMode === 'table'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <TableIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Table</span>
+              </button>
+            </div>
           </div>
         </section>
 
-        {/* Two Tables: Data and List */}
+        {/* Two Sheets: Data and List */}
         <div className="space-y-6">
           {(viewMode === 'both' || viewMode === 'data') && (
             <SheetTable
@@ -419,6 +456,7 @@ export default function App() {
               hasActiveFilter={hasActiveFilter}
               onResetFilters={handleResetFilters}
               configured={configured}
+              layoutMode={layoutMode}
             />
           )}
 
@@ -435,6 +473,7 @@ export default function App() {
               hasActiveFilter={hasActiveFilter}
               onResetFilters={handleResetFilters}
               configured={configured}
+              layoutMode={layoutMode}
             />
           )}
         </div>
