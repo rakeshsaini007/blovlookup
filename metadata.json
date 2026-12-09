@@ -1,0 +1,6 @@
+{
+  "name": "Booth & Personnel Sheet Viewer",
+  "description": "Display and filter Google Sheets Data and List records by Vidhan Sabha (विधान सभा) and Booth (बूथ).",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
